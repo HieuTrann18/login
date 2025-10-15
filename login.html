@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Picksi - Tài khoản</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Montserrat:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        font-family: "Montserrat", sans-serif;
+        background: linear-gradient(135deg, #f5f5f5, #e0e0e0);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        color: #000;
+      }
+
+      .auth-container {
+        background: #fff;
+        padding: 40px 35px;
+        border-radius: 20px;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+        width: 380px;
+        text-align: center;
+        border: 1px solid rgba(0, 0, 0, 0.06);
+      }
+
+      .auth-container h1 {
+        font-family: "Playfair Display", serif;
+        font-size: 28px;
+        margin-bottom: 25px;
+        color: #000;
+      }
+
+      .auth-container input {
+        width: 100%;
+        padding: 12px 14px;
+        margin: 10px 0;
+        border: 1px solid #ccc;
+        border-radius: 10px;
+        font-size: 14px;
+        background: #f9f9f9;
+        color: #000;
+        outline: none;
+        transition: border 0.3s, background 0.3s;
+      }
+
+      .auth-container input:focus {
+        border-color: #e6c200;
+        background: #fff;
+      }
+
+      .auth-btn {
+        width: 100%;
+        background: #000;
+        color: #fff;
+        padding: 12px;
+        margin-top: 15px;
+        border: none;
+        border-radius: 10px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.3s;
+      }
+
+      .auth-btn:hover {
+        background: #333;
+      }
+
+      .options {
+        margin-top: 15px;
+        font-size: 13px;
+      }
+
+      .options a {
+        color: #e6c200;
+        text-decoration: none;
+        margin: 0 5px;
+      }
+
+      .section {
+        display: none;
+      }
+
+      .section.active {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="auth-container">
+      <!-- Đăng nhập -->
+      <div id="login" class="section active">
+        <h1>Đăng nhập Picksi</h1>
+        <form id="loginForm">
+          <input
+            type="text"
+            id="loginUser"
+            placeholder="Email hoặc Số điện thoại"
+            required
+          />
+          <input
+            type="password"
+            id="loginPass"
+            placeholder="Mật khẩu"
+            required
+          />
+          <button type="submit" class="auth-btn">Đăng nhập</button>
+        </form>
+        <div class="options">
+          <a href="#" onclick="showSection('forgot')">Quên mật khẩu?</a> |
+          <a href="#" onclick="showSection('signup')">Đăng ký</a>
+        </div>
+      </div>
+
+      <!-- Đăng ký -->
+      <div id="signup" class="section">
+        <h1>Đăng ký Picksi</h1>
+        <form id="signupForm">
+          <input type="text" id="name" placeholder="Họ và tên" required />
+          <input type="email" id="email" placeholder="Email" required />
+          <input type="text" id="phone" placeholder="Số điện thoại" required />
+          <input
+            type="password"
+            id="password"
+            placeholder="Mật khẩu"
+            required
+          />
+          <input
+            type="password"
+            id="confirm"
+            placeholder="Xác nhận mật khẩu"
+            required
+          />
+          <button type="submit" class="auth-btn">Tạo tài khoản</button>
+        </form>
+        <div class="options">
+          <span>Đã có tài khoản?</span>
+          <a href="#" onclick="showSection('login')">Đăng nhập</a>
+        </div>
+      </div>
+
+      <!-- Quên mật khẩu -->
+      <div id="forgot" class="section">
+        <h1>Quên mật khẩu</h1>
+        <p>Nhập email của bạn để nhận liên kết đặt lại mật khẩu.</p>
+        <form id="forgotForm">
+          <input
+            type="email"
+            id="forgotEmail"
+            placeholder="Email của bạn"
+            required
+          />
+          <button type="submit" class="auth-btn">Gửi liên kết</button>
+        </form>
+        <div class="options">
+          <a href="#" onclick="showSection('login')">Quay lại đăng nhập</a>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      function showSection(id) {
+        document
+          .querySelectorAll(".section")
+          .forEach((sec) => sec.classList.remove("active"));
+        document.getElementById(id).classList.add("active");
+      }
+
+      // Đăng ký tài khoản
+      document
+        .getElementById("signupForm")
+        .addEventListener("submit", function (e) {
+          e.preventDefault();
+          const name = document.getElementById("name").value.trim();
+          const email = document.getElementById("email").value.trim();
+          const phone = document.getElementById("phone").value.trim();
+          const password = document.getElementById("password").value;
+          const confirm = document.getElementById("confirm").value;
+
+          if (password !== confirm) {
+            alert("Mật khẩu xác nhận không khớp!");
+            return;
+          }
+
+          const users = JSON.parse(localStorage.getItem("users")) || [];
+          if (users.some((u) => u.email === email || u.phone === phone)) {
+            alert("Email hoặc số điện thoại đã được đăng ký!");
+            return;
+          }
+
+          users.push({ name, email, phone, password });
+          localStorage.setItem("users", JSON.stringify(users));
+          alert("Đăng ký thành công! Vui lòng đăng nhập.");
+          showSection("login");
+        });
+
+      // Thêm dữ liệu mẫu nếu chưa có
+      if (!localStorage.getItem("users")) {
+        const mockUsers = [
+          {
+            name: "Nguyễn Văn A",
+            email: "a@gmail.com",
+            phone: "0909123456",
+            password: "123456",
+          },
+          {
+            name: "Trần Thị B",
+            email: "b@gmail.com",
+            phone: "0911222333",
+            password: "654321",
+          },
+        ];
+        localStorage.setItem("users", JSON.stringify(mockUsers));
+      }
+
+      // Đăng nhập
+      document
+        .getElementById("loginForm")
+        .addEventListener("submit", function (e) {
+          e.preventDefault();
+
+          const userInput = document.getElementById("loginUser").value.trim();
+          const passInput = document.getElementById("loginPass").value.trim();
+          const users = JSON.parse(localStorage.getItem("users")) || [];
+
+          const user = users.find(
+            (u) =>
+              (u.email === userInput || u.phone === userInput) &&
+              u.password === passInput
+          );
+
+          if (user) {
+            localStorage.setItem("currentUser", JSON.stringify(user));
+            alert("Đăng nhập thành công!");
+            window.location.href = "https://picksi.blog"; // chuyển hướng về trang chính
+          } else {
+            alert("Sai thông tin đăng nhập!");
+          }
+        });
+    </script>
+  </body>
+</html>
